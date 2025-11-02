@@ -1,0 +1,6 @@
+.venv
+.test-cases
+.vscode
+.MiniProject.ipynb
+.ML_mini_project.pdf
+.Telco-Customer-Churn.csv
