@@ -8,158 +8,119 @@ import time
 model = joblib.load("best_churn_model.pkl")
 scaler = joblib.load("scaler.pkl")
 
-# -----------------------------
-# ✅ Page Configuration
-# -----------------------------
-st.set_page_config(
-    page_title="Churn Prediction",
-    page_icon="🔥",
-    layout="wide"
-)
+# -------------------------------------------
+# ✅ PAGE CONFIG
+# -------------------------------------------
+st.set_page_config(page_title="Customer Churn Prediction", page_icon="🔥", layout="wide")
 
-# -----------------------------
-# ✅ Red + Black Theme
-# -----------------------------
+# -------------------------------------------
+# ✅ CUSTOM THEME (Fixed Title + Red/Black)
+# -------------------------------------------
 st.markdown("""
 <style>
 
-body {
-    background-color: #0d0d0d;
+html, body, [class*="css"]  {
+    padding-top: 0px !important;
 }
 
-/* Main page container */
-.reportview-container .main .block-container{
-    background-color: #0d0d0d;
-    padding: 20px;
-    border-radius: 10px;
+/* Reduce the top padding so the title shows properly */
+.block-container {
+    padding-top: 40px !important;
+    padding-bottom: 10px !important;
+    padding-left: 30px !important;
+    padding-right: 30px !important;
 }
 
-/* Input labels */
-label, .css-1y4p8pa, .css-1om1ktf {
-    color: #ff4d4d !important;
+/* Title styling */
+h1 {
+    color: #ff3333 !important;
+    font-size: 38px !important;
+    margin-top: 0px !important;
+    margin-bottom: 20px !important;
+    text-align: center;
+    padding-top: 5px !important; 
+}
+
+label { 
+    color: #ff4d4d !important; 
     font-weight: 600;
 }
 
-/* Headings */
-h1 { color: #ff3333 !important; font-weight: bold; }
-h2, h3 { color: #ff4d4d !important; }
-
-/* Buttons */
+/* Button Style */
 .stButton>button {
     background-color: #ff3333 !important;
-    color: white !important;
-    padding: 12px 25px;
-    border-radius: 10px;
-    font-size: 17px;
-    font-weight:bold;
+    color: #fff !important;
+    padding: 10px 25px !important;
+    font-size: 18px !important;
+    border-radius: 10px !important;
     border: none;
 }
 
 .stButton>button:hover {
     background-color: #cc0000 !important;
-    color: black !important;
 }
 
 /* Result Boxes */
-.success-box {
+.success-box, .error-box {
     background-color: #1a1a1a;
-    border-left: 8px solid #33ff77;
-    padding: 18px;
-    border-radius: 8px;
-    color: #b3ffcc;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 20px;
 }
 
-.error-box {
-    background-color: #1a1a1a;
-    border-left: 8px solid #ff3333;
-    padding: 18px;
-    border-radius: 8px;
-    color: #ffcccc;
-}
+.success-box { border-left: 10px solid #33ff77; color: #b3ffcc; }
+.error-box { border-left: 10px solid #ff3333; color: #ffcccc; }
 
-/* Loader animation */
+/* Loading Spinner */
 .loader {
-  border: 6px solid #1a1a1a;
-  border-top: 6px solid #ff3333;
+  border: 5px solid #1a1a1a;
+  border-top: 5px solid #ff3333;
   border-radius: 50%;
-  width: 55px;
-  height: 55px;
-  animation: spin 0.9s linear infinite;
-  margin: 0 auto;
-  margin-top: 15px;
+  width: 40px;
+  height: 40px;
+  animation: spin 0.8s linear infinite;
+  margin: 8px auto;
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% { transform: rotate(0deg);}
+  100% { transform: rotate(360deg);}
 }
 
 </style>
 """, unsafe_allow_html=True)
 
-# -----------------------------
-# ✅ Title
-# -----------------------------
-st.markdown("<h1 style='text-align:center;'>🔥 Customer Churn Prediction</h1>", unsafe_allow_html=True)
-st.markdown("<p style='text-align:center;color:#ff9999;'>Fill in customer information below to predict churn.</p>", unsafe_allow_html=True)
-st.markdown("---")
+# -------------------------------------------
+# ✅ TITLE
+# -------------------------------------------
+st.markdown("<h1>🔥 Customer Churn Prediction</h1>", unsafe_allow_html=True)
 
+# -------------------------------------------
+# ✅ INPUT UI (Compact – No Scroll)
+# -------------------------------------------
 
-# -----------------------------
-# ✅ CUSTOMER INFORMATION
-# -----------------------------
-st.markdown("## 🧍 Customer Information")
+# ✅ ROW 1 (6 Inputs)
+col1, col2, col3, col4, col5, col6 = st.columns(6)
 
-col1, col2, col3 = st.columns(3)
+with col1: gender = st.selectbox("Gender", ["Male", "Female"])
+with col2: SeniorCitizen = st.selectbox("Senior Citizen", [0, 1])
+with col3: Partner = st.selectbox("Partner", ["Yes", "No"])
+with col4: Dependents = st.selectbox("Dependents", ["Yes", "No"])
+with col5: PhoneService = st.selectbox("Phone Service", ["Yes", "No"])
+with col6: InternetService = st.selectbox("Internet Service", ["DSL", "Fiber optic", "No"])
 
-with col1:
-    gender = st.selectbox("Gender", ["Male", "Female"])
-    SeniorCitizen = st.selectbox("Senior Citizen", [0, 1])
+# ✅ ROW 2 (5 Inputs)
+col7, col8, col9, col10, col11 = st.columns(5)
 
-with col2:
-    Partner = st.selectbox("Partner", ["Yes", "No"])
-    Dependents = st.selectbox("Dependents", ["Yes", "No"])
+with col7: Contract = st.selectbox("Contract", ["Month-to-month", "One year", "Two year"])
+with col8: PaymentMethod = st.selectbox("Payment Method", ["Electronic check", "Mailed check", "Credit card (automatic)"])
+with col9: tenure = st.number_input("Tenure", min_value=0, max_value=72, value=12)
+with col10: MonthlyCharges = st.number_input("Monthly Charges", 0.0, 500.0)
+with col11: TotalCharges = st.number_input("Total Charges", 0.0, 5000.0)
 
-with col3:
-    PhoneService = st.selectbox("Phone Service", ["Yes", "No"])
-    InternetService = st.selectbox("Internet Service", ["DSL", "Fiber optic", "No"])
-
-st.markdown("---")
-
-
-# -----------------------------
-# ✅ CONTRACT & BILLING
-# -----------------------------
-st.markdown("## 💳 Contract & Billing Details")
-
-col4, col5, col6 = st.columns(3)
-
-with col4:
-    Contract = st.selectbox("Contract", ["Month-to-month", "One year", "Two year"])
-
-with col5:
-    PaymentMethod = st.selectbox(
-        "Payment Method",
-        ["Electronic check", "Mailed check", "Credit card (automatic)"]
-    )
-
-with col6:
-    tenure = st.number_input("Tenure (Months)", min_value=0, max_value=72, value=12)
-
-col7, col8 = st.columns(2)
-
-with col7:
-    MonthlyCharges = st.number_input("Monthly Charges", min_value=0.0, value=55.0)
-
-with col8:
-    TotalCharges = st.number_input("Total Charges", min_value=0.0, value=1000.0)
-
-st.markdown("---")
-
-
-# -----------------------------
-# ✅ PREPARE INPUT DATA
-# -----------------------------
+# -------------------------------------------
+# ✅ Prepare Data (Matches training columns)
+# -------------------------------------------
 input_data = {
     'SeniorCitizen': SeniorCitizen,
     'Partner': 1 if Partner == "Yes" else 0,
@@ -167,7 +128,6 @@ input_data = {
     'tenure': tenure,
     'PhoneService': 1 if PhoneService == "Yes" else 0,
 
-    # Hidden fields set to zero
     'MultipleLines': 0,
     'OnlineSecurity': 0,
     'OnlineBackup': 0,
@@ -180,7 +140,6 @@ input_data = {
     'MonthlyCharges': MonthlyCharges,
     'TotalCharges': TotalCharges,
 
-    # One-hot encodings
     'gender_Male': 1 if gender == "Male" else 0,
     'InternetService_Fiber optic': 1 if InternetService == "Fiber optic" else 0,
     'InternetService_No': 1 if InternetService == "No" else 0,
@@ -191,51 +150,37 @@ input_data = {
     'PaymentMethod_Mailed check': 1 if PaymentMethod == "Mailed check" else 0
 }
 
-required_cols = [
-    'SeniorCitizen','Partner','Dependents','tenure','PhoneService','MultipleLines',
-    'OnlineSecurity','OnlineBackup','DeviceProtection','TechSupport','StreamingTV',
-    'StreamingMovies','PaperlessBilling','MonthlyCharges','TotalCharges','gender_Male',
-    'InternetService_Fiber optic','InternetService_No','Contract_One year','Contract_Two year',
-    'PaymentMethod_Credit card (automatic)','PaymentMethod_Electronic check','PaymentMethod_Mailed check'
-]
-
-df = pd.DataFrame([input_data])[required_cols]
-
+df = pd.DataFrame([input_data])
+df = df[list(input_data.keys())]
 df_scaled = scaler.transform(df)
 
-
-# -----------------------------
-# ✅ PREDICTION SECTION (FIXED SPINNER)
-# -----------------------------
-st.markdown("## 🔮 Churn Prediction")
-
-# Create removable loader placeholder
+# -------------------------------------------
+# ✅ PREDICT BUTTON (Centered)
+# -------------------------------------------
 loader_placeholder = st.empty()
 
-if st.button("Predict"):
+colA, colB, colC = st.columns([1, 2, 1])
 
-    # Display loader animation
-    loader_placeholder.markdown("<div class='loader'></div>", unsafe_allow_html=True)
+with colB:
+    if st.button("Predict", use_container_width=True):
 
-    with st.spinner("⏳ Analyzing customer behavior..."):
-        time.sleep(2)
+        loader_placeholder.markdown("<div class='loader'></div>", unsafe_allow_html=True)
 
-        pred = model.predict(df_scaled)[0]
-        prob = model.predict_proba(df_scaled)[0][1]
+        with st.spinner("Analyzing customer pattern..."):
+            time.sleep(1.5)
+            prediction = model.predict(df_scaled)[0]
+            probability = model.predict_proba(df_scaled)[0][1]
 
-    # ✅ Remove the loader completely
-    loader_placeholder.empty()
+        loader_placeholder.empty()
 
-    st.markdown("---")
-
-    # Show result
-    if pred == 1:
-        st.markdown(
-            f"<div class='error-box'><h3>⚠️ Customer Likely to CHURN</h3><p>Probability: {prob:.2f}</p></div>",
-            unsafe_allow_html=True
-        )
-    else:
-        st.markdown(
-            f"<div class='success-box'><h3>✅ Customer Will NOT Churn</h3><p>Probability: {prob:.2f}</p></div>",
-            unsafe_allow_html=True
-        )
+        # Display result box
+        if prediction == 1:
+            st.markdown(
+                f"<div class='error-box'><h3>⚠️ Customer Likely to CHURN</h3>"
+                f"<p>Churn Probability: {probability:.2f}</p></div>", 
+                unsafe_allow_html=True)
+        else:
+            st.markdown(
+                f"<div class='success-box'><h3>✅ Customer Will NOT Churn</h3>"
+                f"<p>Churn Probability: {probability:.2f}</p></div>", 
+                unsafe_allow_html=True)
